@@ -14,9 +14,11 @@ export class IdeasService {
   async getAllIdeas(): Promise<Idea[]> {
     return await this.ideasRepository
       .createQueryBuilder('idea')
-      .leftJoin('idea.votes', 'vote')
+      .leftJoinAndSelect('idea.votes', 'vote')
+      .addSelect('COUNT(vote.id)', 'votesCount')
       .groupBy('idea.id')
-      .orderBy('COUNT(vote.id)', 'DESC')
+      .addGroupBy('vote.id')
+      .orderBy('votesCount', 'DESC')
       .getMany();
   }
 

@@ -12,11 +12,6 @@ export class VotesController {
   async voteForIdea(@Param('ideaId', new CustomParseIntPipe('Idea ID')) ideaId: number, @Req() req: Request): Promise<Vote> {
     const forwarded = req.headers['x-forwarded-for'] as string;
     const ip = forwarded?.split(',')[0].trim() || req.socket.remoteAddress || 'unknown';
-
-    console.log(`req`, req);
-    console.log(`forwarded`, forwarded);
-    console.log(`ip`, ip);
-
     return this.votesService.voteForIdea(ideaId, ip);
   }
 }

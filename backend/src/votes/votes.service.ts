@@ -23,16 +23,14 @@ export class VotesService {
       throw new ConflictException({ error: 'Idea not found!' });
     }
 
-    const existing = await this.votesRepository.findOne({
-      where: { idea: { id: ideaId }, ipAddress },
-    });
+    const existing = await this.votesRepository.findOne({ where: { idea: { id: ideaId }, ipAddress } });
     if (existing) {
-      throw new ConflictException({ error: 'You have already voted for this idea!' });
+      throw new ConflictException({ error: 'You have already voted for this idea!', type: 'DUPLICATE' });
     }
 
     const totalVotes = await this.votesRepository.count({ where: { ipAddress } });
     if (totalVotes >= 10) {
-      throw new ConflictException('Vote limit exceeded (10 ideas per IP)');
+      throw new ConflictException({ error: 'You can only like up to 10 different ideas!', type: 'LIMIT' });
     }
 
     const vote = this.votesRepository.create({ idea, ipAddress });
